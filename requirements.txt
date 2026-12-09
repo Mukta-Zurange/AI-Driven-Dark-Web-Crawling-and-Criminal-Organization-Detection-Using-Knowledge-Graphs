@@ -24,6 +24,13 @@ streamlit>=1.28.0           # Interactive web dashboard
 plotly>=5.18.0              # Interactive charts and graph visualization
 pandas>=2.1.0               # DataFrames for dashboard tables
 
+# ---- Auth Backend (backend/auth_api.py) ----
+fastapi>=0.110              # API framework for auth endpoints
+uvicorn[standard]>=0.29     # ASGI server to run FastAPI
+bcrypt>=4.1                 # Password hashing
+PyJWT>=2.8                  # JWT token creation/verification
+pydantic[email]>=2.6        # Request validation with email support
+
 # ---- Tor Networking (optional — only needed if USE_TOR=true) ----
 pysocks>=1.7.1              # SOCKS5 proxy support for Tor
 

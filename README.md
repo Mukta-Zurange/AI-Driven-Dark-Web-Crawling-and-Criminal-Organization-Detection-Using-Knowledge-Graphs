@@ -314,3 +314,121 @@ This project is developed for academic purposes as part of the B.E. IT curriculu
 ## Disclaimer
 
 This project is intended **strictly for academic research and educational purposes**. The tools developed are designed to aid law enforcement and cybersecurity researchers in understanding criminal networks on the dark web. **Do not use this software for any illegal activity.** The authors are not responsible for any misuse of the tools or techniques described herein.
+
+
+
+
+
+# Web App: Login and Register (React + FastAPI + MongoDB)
+
+A React frontend with Register, Login and a protected dashboard page, backed by a small FastAPI auth API that stores users in MongoDB (`dark_web_db` → `users`).
+
+## Folder layout
+
+```
+AI-Driven-Dark-Web-Crawling-.../
+├── backend/
+│   ├── auth_api.py        # FastAPI auth API
+│   ├── requirements.txt   # Python packages for the API
+│   └── .env               # you create this (never commit it)
+└── frontend/
+    ├── package.json
+    ├── src/
+    └── .env               # optional
+```
+
+## What to install first
+
+| Tool | Version | Check with | Download |
+| --- | --- | --- | --- |
+| Python | 3.10+ | `python --version` | python.org |
+| Node.js | 18+ (LTS) | `node -v` and `npm -v` | nodejs.org |
+| MongoDB Community Server | 7.0+ | service "MongoDB Server" is running | mongodb.com/try/download/community |
+
+Alternative to a local MongoDB: a free MongoDB Atlas cluster (see "Using MongoDB Atlas" below).
+
+## 1. Run the backend
+
+Open a terminal in the `backend` folder.
+
+```
+python -m pip install -r requirements.txt
+```
+
+Create a file named `.env` in the `backend` folder:
+
+```
+JWT_SECRET=replace-with-a-long-random-string
+MONGO_URI=mongodb://localhost:27017/
+```
+
+Start the API:
+
+```
+python auth_api.py
+```
+
+If `auth_api.py` does not end with a `uvicorn.run(...)` block, use this instead:
+
+```
+python -m uvicorn auth_api:app --reload --port 8000
+```
+
+It is running when you see `Uvicorn running on http://127.0.0.1:8000`. Test it at http://localhost:8000/docs. Keep this terminal open.
+
+## 2. Run the frontend
+
+Open a second terminal in the `frontend` folder.
+
+```
+npm install
+npm run dev
+```
+
+Open http://localhost:5173.
+
+Optional: copy `.env.example` to `.env` only if you change the API or Streamlit addresses:
+
+```
+VITE_API_URL=http://localhost:8000
+VITE_DASHBOARD_URL=http://localhost:8501
+```
+
+## 3. Try it
+
+1. Open http://localhost:5173 and click **Create an account**.
+2. Register with a name, email and a password of 8+ characters.
+3. You land on the dashboard. Click **Sign out**, then sign in again.
+
+## Where the data is stored
+
+- **User accounts:** MongoDB, database `dark_web_db`, collection `users`. Passwords are stored as bcrypt hashes. View them with MongoDB Compass or `mongosh`.
+- **Login session:** a token in the browser's `localStorage` (key `dw_token`), valid for 8 hours.
+
+## Using MongoDB Atlas instead of a local install
+
+1. Create a free M0 cluster at mongodb.com/atlas.
+2. Create a database user and add your IP under Network Access.
+3. Put the connection string in `backend/.env`:
+   ```
+   MONGO_URI=mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/
+   ```
+
+## Troubleshooting
+
+| Problem | Fix |
+| --- | --- |
+| `ModuleNotFoundError: No module named 'jwt'` or `'bson'` | `python -m pip install -r requirements.txt`. Never `pip install jwt` or `bson`. |
+| `ServerSelectionTimeoutError ... 10061` | MongoDB is not running. Start **MongoDB Server** in `services.msc`, or install it. |
+| `Set the JWT_SECRET environment variable` | The `.env` file is missing, misnamed (`.env.txt`), or not in the `backend` folder. |
+| Browser says "Can't reach the server" | The backend is not running on port 8000. |
+| `npm install` fails with `"file" argument must be of type string` | `ComSpec` is not set. Run `$env:ComSpec = "C:\Windows\System32\cmd.exe"`, delete `node_modules`, run `npm install` again. |
+| `npm` blocked by PowerShell scripts | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
+| `EPERM` while installing | Close other terminals, delete `node_modules`, then retry (or exclude the folder from Windows Defender). |
+| "An account with this email already exists" | Sign in instead, or register with another email. |
+
+## Security notes
+
+- Never commit `.env` files. Make sure `.env` is in `.gitignore`.
+- The `localStorage` token is fine for a college project. For production, use HTTP-only cookies and add login rate limiting.
+- The API allows requests only from `http://localhost:5173`. Change `allow_origins` in `auth_api.py` if you deploy.
