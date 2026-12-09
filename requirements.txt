@@ -1,12 +1,42 @@
-pymongo
-python-dotenv
+# =============================================================================
+# Dark Web Criminal Network Detection — Python Dependencies
+# =============================================================================
+# Install: pip install -r requirements.txt
+# =============================================================================
 
+# ---- Core Dependencies ----
+requests>=2.31.0            # HTTP client for Tor-proxied crawling
+beautifulsoup4>=4.12.0      # HTML parsing and link extraction
+lxml>=4.9.0                 # Fast HTML/XML parser backend
 
+# ---- Database ----
+pymongo>=4.6.0              # MongoDB driver (falls back to in-memory if unavailable)
 
-# Auth backend (backend/auth_api.py)
-fastapi>=0.110
-uvicorn[standard]>=0.29
-bcrypt>=4.1
-PyJWT>=2.8
-pydantic[email]>=2.6
-python-dotenv>=1.0
+# ---- Machine Learning ----
+scikit-learn>=1.3.0         # ML classifiers (RF, SVM, LR, NB), TF-IDF, metrics
+joblib>=1.3.0               # Model serialization (save/load trained models)
+
+# ---- Knowledge Graph ----
+networkx>=3.2               # Graph construction, centrality, community detection
+
+# ---- Dashboard ----
+streamlit>=1.28.0           # Interactive web dashboard
+plotly>=5.18.0              # Interactive charts and graph visualization
+pandas>=2.1.0               # DataFrames for dashboard tables
+
+# ---- Auth Backend (backend/auth_api.py) ----
+fastapi>=0.110              # API framework for auth endpoints
+uvicorn[standard]>=0.29     # ASGI server to run FastAPI
+bcrypt>=4.1                 # Password hashing
+PyJWT>=2.8                  # JWT token creation/verification
+pydantic[email]>=2.6        # Request validation with email support
+
+# ---- Tor Networking (optional — only needed if USE_TOR=true) ----
+pysocks>=1.7.1              # SOCKS5 proxy support for Tor
+
+# ---- LLM Providers (optional — only needed for agentic classification) ----
+# anthropic>=0.18.0         # Anthropic Claude API (uncomment if using Claude)
+# groq>=0.4.0               # Groq API (uncomment if using Groq)
+
+# ---- Utilities ----
+python-dotenv>=1.0.0        # Load .env files for configuration
